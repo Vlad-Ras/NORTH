@@ -5,7 +5,8 @@ export default function Account({ signup }) {
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const next = new URLSearchParams(location.search).get('next') || ''
-  const target = next === '/cart/' ? next : '/profile/'
+  const target =
+    next === '/cart/' || /^\/tours\/#tour-\d+$/.test(next) ? next : '/profile/'
   async function submit(e) {
     e.preventDefault()
     const data = new FormData(e.currentTarget)

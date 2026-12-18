@@ -1,0 +1,117 @@
+.travel {
+  padding: 42px 5%;
+  background: #102e24 url('../assets/north.jpg') center 53% / cover;
+  background-blend-mode: multiply;
+  color: white;
+}
+.travel small {
+  color: #ffa56d;
+  font-size: 18px;
+}
+.travel h1 {
+  margin-top: 16px;
+}
+.tourFilters,
+.reservation {
+  display: grid;
+  gap: 14px;
+}
+.tourFilters {
+  grid-template-columns: repeat(4, minmax(0, 1fr)) auto auto;
+  align-items: end;
+  margin: 32px 0;
+}
+.tourFilters label,
+.reservation label {
+  display: grid;
+  gap: 8px;
+  font-size: 14px;
+  min-width: 0;
+}
+.tourFilters input,
+.reservation input {
+  min-width: 0;
+  width: 100%;
+}
+.tourFilters select,
+.tourFilters input {
+  height: 48px;
+}
+.routes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 26px;
+  align-items: start;
+}
+.route {
+  padding: 25px;
+  background: #eff0e9;
+  scroll-margin: 20px;
+}
+.route h2 {
+  margin: 18px 0 6px;
+  font-size: clamp(22px, 2vw, 32px);
+}
+.route p {
+  font-size: 16px;
+  color: inherit;
+}
+.route .row {
+  margin: 14px 0 22px;
+  font-size: 16px;
+}
+.expand {
+  justify-content: space-between;
+  border-top: 1px solid #bec9bc;
+  padding-top: 12px;
+  font-weight: 600;
+}
+.expand span {
+  font-size: 24px;
+}
+.suggestion {
+  display: grid;
+  grid-template-columns: 20% 1fr auto;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+.suggestion a,
+.suggestion button {
+  text-decoration: underline;
+}
+.route .cta,
+.reservation {
+  margin-top: 18px;
+}
+.reservation input {
+  background: #fcfbf7;
+}
+.reservation p {
+  margin: 0;
+  font-size: 14px;
+}
+.reservation .cta {
+  margin: 0;
+}
+@media (max-width: 1100px) {
+  .tourFilters {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+@media (max-width: 800px) {
+  .routes {
+    grid-template-columns: 1fr;
+  }
+  .tourFilters {
+    grid-template-columns: 1fr 1fr;
+  }
+  .route {
+    padding: 18px;
+  }
+  .suggestion {
+    font-size: 13px;
+  }
+}

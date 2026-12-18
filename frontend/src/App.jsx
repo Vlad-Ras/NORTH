@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { api } from './api'
 import MainLayout from './layouts/MainLayout'
+import Tours from './pages/Tours'
 import Home from './pages/Home'
 import Account from './pages/Account'
 import Cart from './pages/Cart'
@@ -50,6 +51,7 @@ export default function App() {
   const props = { cart, products, change, user }
   let page
   if (path === '/') page = <Home {...props} />
+  else if (path === '/tours/') page = <Tours {...props} />
   else if (path === '/cart/') page = <Cart {...props} />
   else if (path === '/login/' || path === '/register/' || !user.username)
     page = <Account signup={path === '/register/'} />

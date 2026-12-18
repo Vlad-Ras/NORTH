@@ -1,3 +1,4 @@
+import Bookings from '../components/Bookings'
 import { useState, useEffect } from 'react'
 import { api, date, money } from '../api'
 export default function Orders({ manage, user }) {
@@ -42,6 +43,13 @@ export default function Orders({ manage, user }) {
           </a>
         </p>
       )}
+      {manage && user.staff && (
+        <p>
+          <a href="/admin/tourism/">
+            КомфортОтдых · Туры, клиенты и бронирования
+          </a>
+        </p>
+      )}
       {error && <p role="alert">{error}</p>}
       {!data && !error && <p>Загружаем заказы…</p>}
       {data?.orders.length === 0 && (
@@ -81,6 +89,7 @@ export default function Orders({ manage, user }) {
           <b>Итого {money(o.total)}</b>
         </section>
       ))}
+      {!manage && <Bookings />}
     </section>
   )
 }

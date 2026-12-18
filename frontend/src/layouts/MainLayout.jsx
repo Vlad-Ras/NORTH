@@ -1,5 +1,6 @@
 import {
   Mountain,
+  Map,
   ShoppingBag,
   UserRound,
   LayoutGrid,
@@ -19,6 +20,10 @@ export default function MainLayout({ user, count, children }) {
             <a href="/#catalog">
               <LayoutGrid />
               Каталог
+            </a>
+            <a href="/tours/">
+              <Map />
+              Туры
             </a>
             {user.staff && (
               <a href="/manage/">
