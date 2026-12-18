@@ -44,7 +44,7 @@ export default function Bookings() {
             <strong>{b.cancelled ? 'Отменено' : 'Забронировано'}</strong>
           </div>
           <p>
-            Выезд {date(b.start)} · Участников: {b.seats} · {money(b.total)}
+            Выезд {date(b.start)} · Мест: {b.seats} · {money(b.total)}
           </p>
           {b.can_cancel && (
             <button onClick={() => cancel(b.id)}>Отменить бронь</button>

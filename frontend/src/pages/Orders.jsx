@@ -54,7 +54,14 @@ export default function Orders({ manage, user }) {
       {!data && !error && <p>Загружаем заказы…</p>}
       {data?.orders.length === 0 && (
         <p>
-          Пока нет заказов. <a href="/#catalog">Открыть каталог</a>
+          {manage ? (
+            'В магазине пока нет заказов.'
+          ) : (
+            <>
+              Вы ещё не оформляли заказы.{' '}
+              <a href="/#catalog">Открыть каталог</a>
+            </>
+          )}
         </p>
       )}
       {data?.orders.map((o) => (

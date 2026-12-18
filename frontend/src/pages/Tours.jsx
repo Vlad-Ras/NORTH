@@ -19,7 +19,7 @@ function Reservation({ tour }) {
       await api(
         'tourism/bookings/',
         { tour: tour.id, price: tour.price, seats: Number(seats), contact },
-        true,
+        { json: true },
       )
       location.assign('/profile/#bookings')
     } catch (e) {
@@ -70,7 +70,9 @@ function Reservation({ tour }) {
           maxLength={254}
         />
       </label>
-      <p>Учебная бронь без оплаты. Контакты обновятся в профиле туриста.</p>
+      <p>
+        Учебная бронь без оплаты. Мы сохраним эти данные в карточке клиента.
+      </p>
       {error && <p role="alert">{error}</p>}
       <button disabled={busy} className="cta">
         Забронировать за {money(tour.price * seats)}
@@ -117,7 +119,7 @@ export default function Tours({ products, user, change, cart }) {
       fields.has('before') &&
       fields.get('after') > fields.get('before')
     )
-      return setError('Выезд должен быть не позже возвращения.')
+      return setError('Дата возвращения раньше выезда. Проверьте даты.')
     setError('')
     setQuery(fields.toString())
   }
@@ -157,11 +159,11 @@ export default function Tours({ products, user, change, cart }) {
           />
         </label>
         <label>
-          Выезд от
+          Выезд не раньше
           <input type="date" name="after" />
         </label>
         <label>
-          Возвращение до
+          Возвращение не позже
           <input type="date" name="before" />
         </label>
         <button className="cta">Найти тур</button>
@@ -176,6 +178,7 @@ export default function Tours({ products, user, change, cart }) {
         {tours?.map((t) => {
           const id = 'tour-' + t.id
           const gear = products.filter((p) => t.gear.includes(p.id))
+          const details = gear.length ? 'Снаряжение и бронь' : 'Бронирование'
           return (
             <article className="route" id={id} key={id}>
               <small>
@@ -185,14 +188,16 @@ export default function Tours({ products, user, change, cart }) {
               <p>{t.description}</p>
               <div className="row">
                 <strong>{money(t.price)} / чел.</strong>
-                <span>Свободно мест: {t.available}</span>
+                <span>
+                  Свободные места · {t.available} из {t.capacity}
+                </span>
               </div>
               <button
                 className="expand"
                 aria-expanded={open === id}
                 onClick={() => setOpen(open === id ? '' : id)}
               >
-                {open === id ? 'Свернуть' : 'Снаряжение и бронь'}{' '}
+                {open === id ? 'Свернуть' : details}{' '}
                 <span>{open === id ? '−' : '+'}</span>
               </button>
               {open === id && (

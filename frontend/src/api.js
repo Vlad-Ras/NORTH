@@ -1,5 +1,5 @@
 let csrf
-export async function api(path, body, json = false) {
+export async function api(path, body, { json = false } = {}) {
   const response = await fetch(
     '/api/' + path,
     body
@@ -26,13 +26,12 @@ export async function api(path, body, json = false) {
     if (response.status === 404) throw new Error('Страница недоступна.')
     if (response.status === 403)
       throw new Error('Нет доступа. Обновите страницу и проверьте вход.')
-    const message =
-      data &&
-      Object.values(data)
-        .flat()
-        .find((v) => typeof v === 'string')
+    if (!data || response.status >= 500)
+      throw new Error('Сервер не ответил. Повторите запрос позже.')
+    const messages = Object.values(data.contact || data).flat()
     throw new Error(
-      message || 'Проверьте заполненные поля и повторите попытку.',
+      messages.find((value) => typeof value === 'string') ||
+        'Проверьте заполненные поля.',
     )
   }
   if (data.csrf) csrf = data.csrf

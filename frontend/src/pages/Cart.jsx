@@ -14,8 +14,17 @@ export default function Cart({ cart, products, change, user }) {
   async function checkout() {
     setBusy(true)
     try {
-      await api('orders/', { cart: JSON.stringify(cart), total })
-      localStorage.removeItem('north-cart')
+      const order = await api('orders/', { cart: JSON.stringify(cart), total })
+      try {
+        localStorage.removeItem('north-cart')
+      } catch {
+        setError(
+          'Заказ №' +
+            order.id +
+            ' оформлен. Корзину очистить не удалось. Не отправляйте заказ повторно.',
+        )
+        return
+      }
       location.assign('/profile/')
     } catch (e) {
       setError(e.message)
@@ -31,7 +40,7 @@ export default function Cart({ cart, products, change, user }) {
           <button onClick={() => change(id, 0)}>Убрать</button>
         </p>
       ))}
-      {!items.length && <p>В корзине пока нет доступных товаров.</p>}
+      {!items.length && !missing.length && <p>Корзина пуста.</p>}
       {items.map((p) => (
         <div className="item" key={p.id}>
           <Gear product={p} />
@@ -66,13 +75,15 @@ export default function Cart({ cart, products, change, user }) {
       {items.length > 0 && (
         <>
           <h2>Итого {money(total)}</h2>
-          <p>
-            Самовывоз в Петрозаводске. Оплата при получении. Учебный заказ без
-            списания денег.
-          </p>
+          <p>Учебный заказ. Деньги не списываются, забирать товар не нужно.</p>
           {error && (
             <p role="alert">
-              {error} <a href="/cart/">Обновить</a>
+              {error}{' '}
+              {busy ? (
+                <a href="/profile/">Мои заказы</a>
+              ) : (
+                <a href="/cart/">Обновить корзину</a>
+              )}
             </p>
           )}
           {user.username ? (

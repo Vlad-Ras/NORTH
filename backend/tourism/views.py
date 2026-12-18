@@ -1,5 +1,5 @@
 from django.db import transaction
-from django.db.models import F, Q, Sum
+from django.db.models import Q, Sum
 from django.db.models.deletion import ProtectedError
 from django.utils.timezone import localdate
 from rest_framework import mixins, permissions, serializers, viewsets
@@ -64,6 +64,13 @@ class Filters(serializers.Serializer):
     after = serializers.DateField(required=False)
     before = serializers.DateField(required=False)
 
+    def validate(self, attrs):
+        if "after" in attrs and "before" in attrs and attrs["after"] > attrs["before"]:
+            raise serializers.ValidationError(
+                "Дата возвращения раньше выезда. Проверьте даты."
+            )
+        return attrs
+
 
 class TourViewSet(Directory):
     serializer_class = TourSerializer
@@ -71,8 +78,9 @@ class TourViewSet(Directory):
         Tour.objects.select_related("country")
         .prefetch_related("gear")
         .annotate(
-            available=F("capacity")
-            - Sum("bookings__seats", filter=Q(bookings__cancelled=False), default=0)
+            reserved_seats=Sum(
+                "bookings__seats", filter=Q(bookings__cancelled=False), default=0
+            )
         )
     )
 

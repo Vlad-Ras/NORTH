@@ -30,6 +30,20 @@ class TourismTests(TestCase):
     def book(self, **changes):
         return self.api.post(base + "bookings/", self.payload | changes, format="json")
 
+    def test_filter_date_order(self):
+        response = self.api.get(
+            base + "tours/", {"after": "2030-07-12", "before": "2030-07-01"}
+        )
+        self.assertEqual(response.status_code, 400)
+
+    def test_updated_capacity(self):
+        self.book()
+        self.api.force_login(self.admin)
+        url = base + f"tours/{self.tour.pk}/"
+        result = self.api.patch(url, {"capacity": 5})
+        self.assertEqual(result.json()["available"], 3)
+        self.assertEqual(self.api.get(url).json()["available"], 3)
+
     def test_guest_catalog(self):
         self.api.logout()
         r = self.api.get(

@@ -2,6 +2,7 @@ import json
 
 from django.conf import settings
 from django.core.exceptions import PermissionDenied
+from django.db import transaction
 from django.http import FileResponse, JsonResponse
 from django.shortcuts import get_object_or_404
 from django.views.decorators.cache import never_cache
@@ -63,6 +64,11 @@ def orders(request):
         return JsonResponse(
             {"error": "Проверьте товары и количество в корзине."}, status=400
         )
+    return create_order(request.user, cart, request.POST.get("total"))
+
+
+@transaction.atomic
+def create_order(customer, cart, expected_total):
     items = []
     total = 0
     for product in Product.objects.filter(active=True, pk__in=cart):
@@ -70,11 +76,11 @@ def orders(request):
         if qty:
             items.append({"name": product.name, "price": product.price, "qty": qty})
             total += product.price * qty
-    if len(items) != len(cart) or str(total) != request.POST.get("total"):
+    if len(items) != len(cart) or str(total) != expected_total:
         return JsonResponse(
             {"error": "Ассортимент или цена изменились. Обновите корзину."}, status=409
         )
-    order = Order.objects.create(customer=request.user, items=items, total=total)
+    order = Order.objects.create(customer=customer, items=items, total=total)
     return JsonResponse({"id": order.pk}, status=201)
 
 

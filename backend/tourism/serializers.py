@@ -1,3 +1,5 @@
+from copy import copy
+
 from django.core.exceptions import ValidationError as ModelError
 from django.utils.timezone import localdate
 from rest_framework import serializers
@@ -19,7 +21,13 @@ class ClientSerializer(serializers.ModelSerializer):
 
 class TourSerializer(serializers.ModelSerializer):
     country_name = serializers.CharField(source="country.name", read_only=True)
-    available = serializers.IntegerField(read_only=True)
+    available = serializers.SerializerMethodField()
+
+    def get_available(self, obj):
+        reserved = (
+            obj.reserved_seats if hasattr(obj, "reserved_seats") else obj.reserved()
+        )
+        return obj.capacity - reserved
 
     class Meta:
         model = Tour
@@ -39,9 +47,10 @@ class TourSerializer(serializers.ModelSerializer):
         )
 
     def validate(self, attrs):
-        tour = Tour(pk=self.instance.pk if self.instance else None)
+        tour = copy(self.instance) if self.instance else Tour()
         for key in ("start", "end", "capacity"):
-            setattr(tour, key, attrs.get(key, getattr(self.instance, key, None)))
+            if key in attrs:
+                setattr(tour, key, attrs[key])
         try:
             tour.clean()
         except ModelError as exc:
