@@ -78,3 +78,11 @@ class OrderTests(TestCase):
                 self.data["cart"] = json.dumps({key: 2})
                 self.assertEqual(self.client.post("/api/orders/", self.data).status_code, 400)
         self.assertFalse(Order.objects.exists())
+
+    def test_order_keeps_original_price(self):
+        self.assertEqual(self.client.post("/api/orders/", self.data).status_code, 201)
+        price = self.product.price
+        Product.objects.filter(pk=self.product.pk).update(price=price + 100)
+        order = self.client.get("/api/orders/").json()["orders"][0]
+        self.assertEqual(order["items"][0]["price"], price)
+        self.assertEqual(order["total"], price * 2)

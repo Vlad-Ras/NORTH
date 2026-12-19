@@ -72,7 +72,11 @@ def orders(request):
 def create_order(customer, cart, expected_total):
     items = []
     total = 0
-    for product in Product.objects.filter(active=True, pk__in=cart):
+    for product in (
+        Product.objects.select_for_update()
+        .filter(active=True, pk__in=cart)
+        .only("name", "price")
+    ):
         qty = cart.get(str(product.pk))
         if qty:
             items.append({"name": product.name, "price": product.price, "qty": qty})
