@@ -36,8 +36,13 @@ export default function Cart({ cart, products, change, user }) {
       <h1>Корзина</h1>
       {missing.map((id) => (
         <p key={id}>
-          Товар снят с продажи.{' '}
-          <button onClick={() => change(id, 0)}>Убрать</button>
+          Товар №{id} снят с продажи.{' '}
+          <button
+            aria-label={'Убрать недоступный товар №' + id}
+            onClick={() => change(id, 0)}
+          >
+            Убрать
+          </button>
         </p>
       ))}
       {!items.length && !missing.length && <p>Корзина пуста.</p>}
