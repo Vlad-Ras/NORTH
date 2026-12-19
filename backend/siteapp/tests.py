@@ -71,3 +71,10 @@ class OrderTests(TestCase):
         )
         self.assertEqual(self.client.post("/api/manage/", update).status_code, 200)
         self.assertEqual(Order.objects.get(pk=key).status, "ready")
+
+    def test_invalid_product_ids(self):
+        for key in ("0", f"0{self.product.pk}", "1" * 13):
+            with self.subTest(key=key):
+                self.data["cart"] = json.dumps({key: 2})
+                self.assertEqual(self.client.post("/api/orders/", self.data).status_code, 400)
+        self.assertFalse(Order.objects.exists())

@@ -14,7 +14,7 @@ function readCart() {
     return Object.fromEntries(
       Object.entries(saved).filter(
         ([id, q]) =>
-          /^\d+$/.test(id) && Number.isInteger(q) && q > 0 && q <= 20,
+          /^[1-9]\d{0,11}$/.test(id) && Number.isInteger(q) && q > 0 && q <= 20,
       ),
     )
   } catch {

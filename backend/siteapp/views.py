@@ -55,6 +55,7 @@ def orders(request):
         or any(
             not key.isascii()
             or not key.isdigit()
+            or key.startswith("0")
             or len(key) > 12
             or type(qty) is not int
             or not 1 <= qty <= 20
