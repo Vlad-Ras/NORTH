@@ -87,7 +87,10 @@ class BookingSerializer(serializers.ModelSerializer):
         read_only_fields = ("total", "created", "cancelled")
 
     def create(self, validated_data):
-        tour = Tour.objects.select_for_update().get(pk=validated_data["tour"].pk)
+        try:
+            tour = Tour.objects.select_for_update().get(pk=validated_data["tour"].pk)
+        except Tour.DoesNotExist as exc:
+            raise serializers.ValidationError("Тур удалён. Обновите список туров.") from exc
         seats = validated_data["seats"]
         if not tour.active or tour.start <= localdate():
             raise serializers.ValidationError("Бронирование закрыто.")

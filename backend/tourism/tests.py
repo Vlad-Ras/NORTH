@@ -148,3 +148,15 @@ class TourismTests(TestCase):
         self.api = APIClient(enforce_csrf_checks=True)
         self.api.force_login(self.user)
         self.assertEqual(self.book().status_code, 403)
+
+    def test_tour_removed_after_validation(self):
+        from rest_framework.exceptions import ValidationError
+
+        from .serializers import BookingSerializer
+
+        serializer = BookingSerializer(data=self.payload)
+        self.assertTrue(serializer.is_valid(), serializer.errors)
+        Tour.objects.filter(pk=self.tour.pk).delete()
+        with self.assertRaisesMessage(ValidationError, "Тур удалён"):
+            serializer.save()
+        self.assertFalse(Booking.objects.exists())
